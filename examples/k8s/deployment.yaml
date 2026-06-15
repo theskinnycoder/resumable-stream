@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resumable-stream-example
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: resumable-stream-example
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: resumable-stream-example
+    spec:
+      # Give in-flight streams time to finish before the producer is killed.
+      # Must exceed the deadline passed to Manager.Close.
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: server
+          image: resumable-stream-example:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: REDIS_ADDR
+              value: redis:6379
+          lifecycle:
+            preStop:
+              # Stop taking new connections, then let SIGTERM + Manager.Close drain.
+              exec:
+                command: ["sleep", "5"]
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 5

@@ -1,0 +1,6 @@
+resumable-stream
+
+This project's design is derived from vercel/resumable-stream
+(https://github.com/vercel/resumable-stream), used under the MIT License.
+
+Original work Copyright (c) 2025 Vercel, Inc.

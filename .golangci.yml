@@ -1,0 +1,12 @@
+version: "2"
+
+linters:
+  enable:
+    - misspell
+  exclusions:
+    generated: lax
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
