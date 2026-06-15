@@ -2,20 +2,24 @@ package resumablestream
 
 import "errors"
 
-// ErrNil must be returned by Publisher.Get when the requested key does not
-// exist. It mirrors redis.Nil from go-redis.
-var ErrNil = errors.New("resumablestream: key does not exist")
+var (
+	// ErrMissingBackend is returned by New when Publisher or Subscriber is nil.
+	ErrMissingBackend = errors.New("resumablestream: Publisher and Subscriber are required")
 
-// ErrNotInteger must be returned by Publisher.Incr when the key holds a value
-// that cannot be incremented (i.e. the "DONE" sentinel). The core uses this to
-// detect a stream that has already completed.
-var ErrNotInteger = errors.New("resumablestream: value is not an integer or out of range")
+	// ErrAbsent is returned by Resume when no stream exists for the given ID.
+	ErrAbsent = errors.New("resumablestream: no such stream")
 
-// ErrAckTimeout is returned to a resumer when the producer does not acknowledge
-// the resume request within the ack timeout. This typically means the producer
-// is on a cold or suspended instance.
-var ErrAckTimeout = errors.New("resumablestream: timeout waiting for ack")
+	// ErrAckTimeout is returned to a resumer when the producer does not respond
+	// within AckTimeout, typically because the producer's pod was replaced.
+	ErrAckTimeout = errors.New("resumablestream: timeout waiting for producer ack")
 
-// ErrMissingBackend is returned by NewContext when the Publisher or Subscriber
-// is nil.
-var ErrMissingBackend = errors.New("resumablestream: both Publisher and Subscriber are required")
+	// ErrClosed is returned when the Manager has been closed.
+	ErrClosed = errors.New("resumablestream: manager closed")
+
+	// ErrNil must be returned by Publisher.Get when the key does not exist.
+	ErrNil = errors.New("resumablestream: key does not exist")
+
+	// ErrNotInteger must be returned by Publisher.Incr when the key holds a
+	// non-integer value, which is how a completed stream is detected.
+	ErrNotInteger = errors.New("resumablestream: value is not an integer")
+)
